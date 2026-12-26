@@ -1,62 +1,42 @@
 # PaySplit — Demo Video Script
 
-**Video:** [`video/out/paysplit-demo.mp4`](video/out/paysplit-demo.mp4) — 3:15, 1280×720, 30 fps.
-Built with Remotion from the real screenshots produced by the Playwright customer and admin journeys (`test-results/screenshots`).
+**Video:** [`video/out/paysplit-demo.mp4`](video/out/paysplit-demo.mp4) — 4:45 (285s), 1920×1080, 30 fps.
 
-Re-render it with:
+Built with Remotion from real captures of the live app at `https://paysplit-ten.vercel.app`.
+
+## How it is made
+
+1. **Live capture** — `video/scripts/capture-live.mjs` drives the live app with Playwright (customer and admin flows, a visible cursor and click ripples, plus mobile screenshots). Pause lengths are timed from the narration manifest so every scene has enough footage.
+2. **Narration** — `video/scripts/generate-voiceover.mjs` turns the scene narration in `video/src/scenes.json` into MP3 voiceover (`video/public/voice/`).
+3. **Composition** — `video/src/Demo.tsx` and `video/src/parts.tsx` lay out the clips, motion graphics, captions, and voiceover for Remotion.
+
+## Regenerate
 
 ```bash
-cd video
-npm install
-npx remotion render PaySplitDemo out/paysplit-demo.mp4
+node video/scripts/generate-voiceover.mjs
+# capture the live app (admin credentials come from .env; a test pay-in is submitted during capture)
+node video/scripts/capture-live.mjs
+cd video && npx remotion render PaySplitDemo out/paysplit-demo.mp4 --concurrency=4 --crf=18
 ```
-
-The scenes are defined in [`video/src/scenes.ts`](video/src/scenes.ts) and the composition in [`video/src/Demo.tsx`](video/src/Demo.tsx).
 
 ## Scene list
 
-| Time | Scene | On-screen message |
-|---|---|---|
-| 0:00–0:06 | Intro | PaySplit — salary splitting on autopilot. |
-| 0:06–0:14 | Problem | Most salary is spent before the important transfers happen; PaySplit routes the confirmed salary using user-defined rules. |
-| 0:14–0:21 | Verify identity | Profile setup and BVN/NIN verification with liveness; KYC gates every disbursement. |
-| 0:21–0:34 | Dashboard | Salary account, split activity, balances and onboarding prompts in one place. |
-| 0:34–0:43 | Savings wallets | Create a wallet, set a target, and link a split rule. |
-| 0:43–0:52 | Beneficiaries | Look up an account name, save the beneficiary, and link a rule. |
-| 0:52–1:04 | Split rules | Fixed amount or percentage of the confirmed salary, ordered by priority. One rule per destination. |
-| 1:04–1:12 | Split history | Every execution with trigger, status, requested and allocated totals. |
-| 1:12–1:21 | Split breakdown | Each rule's requested and allocated amount, skip reasons and the remainder. |
-| 1:21–1:30 | Manual Run Now | Preview the allocation, then run it through the same idempotent engine as automatic splits. |
-| 1:30–1:38 | Wallet to salary | Move wallet savings back to the salary account as an internal ledger movement. |
-| 1:38–1:49 | Transactions and statements | Filter the ledger-backed history, open a transaction, download a receipt or a CSV/PDF statement. |
-| 1:49–1:57 | Transaction detail | Parties, references, reversal links and the related split and receipt. |
-| 1:57–2:05 | Settings | Profile, expected payday, notification preferences and password. |
-| 2:05–2:17 | Mobile | Dashboard, transactions and settings work at 320px without horizontal overflow. |
-| 2:17–2:25 | Admin overview | Totals for users, verification and confirmed salary, plus searchable users and pay-in eligibility. |
-| 2:25–2:33 | Admin user detail | Profile, verification, salary account, destinations, rules and execution outcomes. |
-| 2:33–2:43 | Test pay-in | Pick an eligible user, review rules, submit a test salary credit and see the same split engine run. |
-| 2:43–2:51 | Admin audit trail | Salary transactions with provider references and per-rule outcomes; history survives user edits. |
-| 2:51–3:07 | Under the hood | Double-entry ledger, idempotency, Postgres constraints and locks, backend KYC gate, audited admin role. |
-| 3:07–3:15 | Outro | PaySplit — salary splitting you can audit. Next.js + TypeScript + Postgres + Drizzle, Better Auth, HePaid test mode, Dojah sandbox, ZeptoMail. |
+| Start | Scene | On screen | Narration |
+|---|---|---|---|
+| 0:00 | Salary splitting on autopilot | 0:20 | Every payday, salary arrives, and the money you meant to save often slips away first. PaySplit splits each confirmed salary automatically, using rules you control, and records every movement in an auditable ledger. |
+| 0:19 | Set the rules once. Every salary follows them. | 0:27 | Here's how it works. Ada creates savings wallets, adds beneficiaries, and writes split rules: a fixed amount or a percentage of her salary, in priority order. When salary is confirmed, PaySplit runs the rules once, skips anything it can't fully fund, and keeps the rest in her salary account. |
+| 0:47 | Sign in and see the whole picture | 0:20 | Let's sign in as Ada. Her dashboard shows the dedicated virtual salary account, salary received this month, the amount successfully allocated, her wallet balances, and what remains in the salary account. |
+| 1:07 | Give every naira a named place to go | 0:15 | Wallets give part of each salary a named place to go. Each shows a ledger-backed balance, a savings target with progress, and the split rule that funds it. |
+| 1:22 | Send money to people you support | 0:16 | Beneficiaries are the people Ada supports. Account names are resolved with the bank before saving, account numbers stay masked, and each beneficiary links to one rule. |
+| 1:39 | Fixed or percentage, in priority order | 0:25 | Split rules are the heart of PaySplit. Each targets one wallet or beneficiary, allocating a fixed amount or a percentage of the confirmed salary, in priority order. If a rule can't be fully funded, it is skipped, and the remainder stays in the salary account. |
+| 2:03 | Preview before anything moves | 0:16 | The same engine powers automatic splits and a manual Run Now. The review shows exactly what would move before anything is submitted, including rules that would be skipped. |
+| 2:19 | Every execution, rule by rule | 0:16 | Split history keeps every execution. The breakdown shows each rule's requested and allocated amount, skip reasons, the remainder, and links to the transactions. |
+| 2:35 | Transactions you can trace and export | 0:16 | Transactions are ledger-backed and filterable. Opening one shows the parties, references and related split, with receipt and CSV or PDF statement downloads. |
+| 2:52 | Works on a phone, down to 320 pixels | 0:13 | The customer experience works on a phone without horizontal scrolling. Settings covers profile, expected payday, notifications, and password. |
+| 3:05 | A separate, audited back office | 0:21 | Staff have a separate, audited admin console with platform totals, searchable users, and pay-in eligibility. Opening a user shows their verification, salary account, destinations, rules and past outcomes. |
+| 3:26 | One engine, admin triggered | 0:14 | For an eligible user, an admin submits a clearly labelled test pay-in. The same split engine runs, and the result is recorded in the run history. |
+| 3:40 | Every run and every salary, traceable | 0:16 | Every salary transaction is traceable by provider reference and per-rule outcome, and this history stays even after a user edits a rule or removes a destination. |
+| 3:56 | Built for correctness where money moves | 0:30 | Under the hood, a double-entry ledger is the source of truth: immutable entries, corrected with reversals. Idempotency keys ensure a salary is split once and retried transfers never pay twice. Postgres constraints and row locks prevent double allocation, KYC is enforced on the backend, and admin actions are audited. |
+| 4:26 | Salary splitting you can audit | 0:18 | PaySplit is live at paysplit-ten.vercel.app. It's built with Next.js, TypeScript, Postgres and Drizzle, Better Auth, and the HePaid and Dojah sandboxes. Thanks for watching. |
 
-## Optional live narration script
-
-> **0:00** PaySplit automatically routes a user's salary into savings wallets and beneficiary transfers using rules they define. It runs on payday or on demand, and every movement is recorded in a double-entry ledger.
->
-> **0:14** A new user registers, verifies their email, completes their profile and passes Nigerian BVN/NIN identity verification with liveness. Unverified users can still set up wallets, beneficiaries and draft rules, but every disbursement is blocked on the backend until KYC passes.
->
-> **0:21** The dashboard shows the dedicated virtual salary account, balances, split activity and clear next steps.
->
-> **0:34** Users create savings wallets with optional targets, and add beneficiaries after a bank account-name lookup.
->
-> **0:52** Split rules can be a fixed amount or a percentage of the original confirmed salary, ordered by priority. Each wallet or beneficiary can have one rule, enforced by the database.
->
-> **1:04** When a salary credit is confirmed, the split engine runs once for that payment. Insufficient funds skip the rule rather than partially fulfilling it, and any remainder stays in the salary account. The split history shows exactly what happened, per rule.
->
-> **1:21** The same engine powers a manual Run Now, with a preview before execution. Wallet savings can be moved back to the salary account, and transactions show a complete ledger-backed record with receipts and CSV/PDF statements.
->
-> **2:05** The customer experience works on mobile at 320px without horizontal overflow.
->
-> **2:17** The admin area is separate: staff sign in, see overview totals, search users, review destinations and rules, start a clearly labelled test pay-in for eligible users, and trace every run and salary transaction.
->
-> **2:51** Under the hood, the ledger is double-entry with immutable entries and reversal support. Idempotency keys, row locks and deferred database constraints make duplicate webhooks, retries and concurrent splits safe. KYC is enforced on the backend and admin actions are audited.
+Total runtime: **4:45**.

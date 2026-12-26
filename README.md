@@ -1,10 +1,20 @@
 # PaySplit
 
-**Live deployment:** https://paysplit-ten.vercel.app — admin console at `/admin/sign-in`.
+**Live deployment:** https://paysplit-ten.vercel.app
 
-PaySplit automatically splits a confirmed salary into savings wallets and beneficiary transfers based on rules a user defines. Every movement is recorded in a double-entry ledger, and the split is idempotent per salary payment.
+PaySplit automatically splits a confirmed salary into savings wallets and beneficiary transfers using rules a user defines. Every movement is recorded in a double-entry ledger, and the split is idempotent per salary payment.
 
-Demo video: [`video/out/paysplit-demo.mp4`](video/out/paysplit-demo.mp4) · Tool choices: [`TOOL_CHOICES.md`](TOOL_CHOICES.md) · Design-of-done: [`DOD.md`](DOD.md).
+- **Live app:** https://paysplit-ten.vercel.app — customer sign-in at `/sign-in`, admin console at `/admin/sign-in`
+- **Demo video (4:45):** [`video/paysplit-demo.mp4`](video/paysplit-demo.mp4) — embedded below
+- **Tool-choice writeup:** [`TOOL_CHOICES.md`](TOOL_CHOICES.md)
+- **Setup and run:** [Prerequisites](#prerequisites) · [Setup](#setup) · [Database](#database) · [Run the app](#run-the-app)
+- **Approach:** [Architecture overview](#architecture-overview) · [Approach and trade-offs](#approach-and-trade-offs)
+
+## Demo video
+
+https://github.com/user-attachments/assets/58b3d453-17d8-46c4-a31c-b2bbbca2d838
+
+4:45 narrated walkthrough recorded against the live deployment. It covers sign-in and the dashboard, wallets, beneficiaries, split rules, Run Now, split history, transactions, mobile, the admin console and a test pay-in, and the architecture and security model. The scene list and narration script are in [`DEMO_VIDEO_SCRIPT.md`](DEMO_VIDEO_SCRIPT.md); a copy of the MP4 is in [`video/paysplit-demo.mp4`](video/paysplit-demo.mp4).
 
 Built with Next.js (App Router) + TypeScript + Tailwind CSS + shadcn/Base UI, PostgreSQL + Drizzle ORM, Better Auth, HePaid test mode, ZeptoMail SMTP, and Dojah KYC.
 
@@ -67,6 +77,7 @@ Required environment variables (see [`.env.example`](.env.example)):
 | App | `APP_URL`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET` |
 | Database | `DATABASE_URL`, `DIRECT_DATABASE_URL` |
 | Payments (HePaid) | `HEPAID_SECRET_KEY`, `HEPAID_API_BASE_URL`, `HEPAID_WEBHOOK_SECRET` |
+| Salary-account fallback (Paystack, optional) | `PAYSTACK_SECRET_KEY`, `PAYSTACK_API_BASE_URL` |
 | Email (ZeptoMail) | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` |
 | KYC (Dojah) | `KYC_PROVIDER`, `KYC_API_BASE_URL`, `KYC_API_KEY`, `KYC_APP_ID` (optional `KYC_WEBHOOK_SECRET`) |
 | Security | `ENCRYPTION_KEY` (32-byte base64 or 64 hex), `CRON_SECRET` |

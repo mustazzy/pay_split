@@ -46,8 +46,9 @@ yarn-error.log*
 .local/
 .vercel
 
-# demo video dependencies (the rendered mp4 and screen assets are kept)
-/video/node_modules
+# demo video project stays local; only the compressed demo video is published
+/video/*
+!/video/paysplit-demo.mp4
 
 # typescript
 *.tsbuildinfo
